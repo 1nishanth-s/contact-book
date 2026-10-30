@@ -1,15 +1,13 @@
 const express = require("express");
 const router = express.Router();
+const mongoose = require("mongoose");
+const Contact = require("../models/contact");
 
-const {
-  listContacts,
-  getContactById,
-  createContact,
-  updateContact,
-  deleteContact,
-} = require("../data/inMemoryContacts");
+// Validate MongoDB ObjectId format
+const isValidObjectId = (id) => mongoose.Types.ObjectId.isValid(id);
 
-router.post("/", (req, res) => {
+// CREATE a new contact
+router.post("/", async (req, res) => {
   try {
     const { name, phone, email, address } = req.body;
 
@@ -17,7 +15,13 @@ router.post("/", (req, res) => {
       return res.status(400).json({ message: "Name and phone are required" });
     }
 
-    const savedContact = createContact({ name, phone, email, address });
+    const savedContact = await Contact.create({
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email ? email.trim() : "",
+      address: address ? address.trim() : "",
+    });
+
     res.status(201).json(savedContact);
   } catch (error) {
     res.status(500).json({
@@ -27,9 +31,11 @@ router.post("/", (req, res) => {
   }
 });
 
-router.get("/", (req, res) => {
+// READ all contacts
+router.get("/", async (req, res) => {
   try {
-    res.json(listContacts());
+    const contacts = await Contact.find().sort({ createdAt: -1 });
+    res.json(contacts);
   } catch (error) {
     res.status(500).json({
       message: "Failed to fetch contacts",
@@ -38,9 +44,16 @@ router.get("/", (req, res) => {
   }
 });
 
-router.get("/:id", (req, res) => {
+// READ single contact by ID
+router.get("/:id", async (req, res) => {
   try {
-    const contact = getContactById(req.params.id);
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(404).json({ message: "Contact not found" });
+    }
+
+    const contact = await Contact.findById(id);
 
     if (!contact) {
       return res.status(404).json({ message: "Contact not found" });
@@ -55,10 +68,30 @@ router.get("/:id", (req, res) => {
   }
 });
 
-router.put("/:id", (req, res) => {
+// UPDATE contact by ID
+router.put("/:id", async (req, res) => {
   try {
+    const { id } = req.params;
     const { name, phone, email, address } = req.body;
-    const updatedContact = updateContact(req.params.id, { name, phone, email, address });
+
+    if (!isValidObjectId(id)) {
+      return res.status(404).json({ message: "Contact not found" });
+    }
+
+    if (!name || !phone) {
+      return res.status(400).json({ message: "Name and phone are required" });
+    }
+
+    const updatedContact = await Contact.findByIdAndUpdate(
+      id,
+      {
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email ? email.trim() : "",
+        address: address ? address.trim() : "",
+      },
+      { returnDocument: "after", runValidators: true }
+    );
 
     if (!updatedContact) {
       return res.status(404).json({ message: "Contact not found" });
@@ -73,9 +106,16 @@ router.put("/:id", (req, res) => {
   }
 });
 
-router.delete("/:id", (req, res) => {
+// DELETE contact by ID
+router.delete("/:id", async (req, res) => {
   try {
-    const deletedContact = deleteContact(req.params.id);
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(404).json({ message: "Contact not found" });
+    }
+
+    const deletedContact = await Contact.findByIdAndDelete(id);
 
     if (!deletedContact) {
       return res.status(404).json({ message: "Contact not found" });
