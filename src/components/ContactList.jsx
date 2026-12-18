@@ -7,7 +7,6 @@ function ContactList({
   onToggleFavorite,
   onViewDetails,
   favoriteIds = [],
-  view = "all",
   sortOrder = "name",
 }) {
   const sortContacts = (contactGroup) => [...contactGroup].sort((firstContact, secondContact) => {
@@ -21,19 +20,15 @@ function ContactList({
     });
   });
 
-  const visibleContacts = view === "favorites"
-    ? contacts.filter((contact) => favoriteIds.includes(contact._id))
-    : contacts;
-
-  if (visibleContacts.length === 0) {
-    return <p className="empty-state">{view === "favorites" ? "No favorite contacts found." : "No contacts found."}</p>;
+  if (contacts.length === 0) {
+    return <p className="empty-state">No contacts found.</p>;
   }
 
   const favoriteContacts = sortContacts(
-    visibleContacts.filter((contact) => favoriteIds.includes(contact._id))
+    contacts.filter((contact) => favoriteIds.includes(contact._id))
   );
   const otherContacts = sortContacts(
-    visibleContacts.filter((contact) => !favoriteIds.includes(contact._id))
+    contacts.filter((contact) => !favoriteIds.includes(contact._id))
   );
 
   const renderContacts = (contactGroup) => (

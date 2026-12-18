@@ -35,7 +35,6 @@ function getStoredUser() {
 function Home({ user, onLogout }) {
   const [contacts, setContacts] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [contactView, setContactView] = useState("all");
   const [sortOrder, setSortOrder] = useState("name");
   const [selectedContact, setSelectedContact] = useState(null);
   const [favoriteIds, setFavoriteIds] = useState(() => {
@@ -142,25 +141,6 @@ function Home({ user, onLogout }) {
         <SearchBar value={searchTerm} onChange={setSearchTerm} />
 
         <div className="list-toolbar">
-          <div className="view-tabs" aria-label="Contact view">
-            <button
-              type="button"
-              className={contactView === "all" ? "view-tab active" : "view-tab"}
-              onClick={() => setContactView("all")}
-              aria-pressed={contactView === "all"}
-            >
-              All contacts
-            </button>
-            <button
-              type="button"
-              className={contactView === "favorites" ? "view-tab active" : "view-tab"}
-              onClick={() => setContactView("favorites")}
-              aria-pressed={contactView === "favorites"}
-            >
-              Favorites
-            </button>
-          </div>
-
           <label className="sort-control">
             <span>Sort by</span>
             <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
@@ -177,7 +157,6 @@ function Home({ user, onLogout }) {
           onToggleFavorite={handleToggleFavorite}
           onViewDetails={handleViewDetails}
           favoriteIds={favoriteIds}
-          view={contactView}
           sortOrder={sortOrder}
         />
       </section>
